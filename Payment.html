@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Payment</title>
+  <style>
+    :root {
+      --primary: #c0392b;
+      --primary-dark: #a93226;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background-image: url("photo/balcony.png");
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    h2 { text-align: center; margin-top: 0; }
+
+    label { display: block; margin-top: 14px; font-size: 14px; }
+
+    input, select {
+      width: 100%;
+      padding: 14px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 15px;
+    }
+
+    .section { display: none; }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--primary-dark); }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Payment</h2>
+
+  <label>Payment Method</label>
+  <select id="method" onchange="toggle()">
+    <option value="">Select</option>
+    <option value="mpesa">M-Pesa</option>
+    <option value="card">Card</option>
+    <option value="bank">Bank Transfer</option>
+  </select>
+
+  <form method="POST" action="stk_push.php">
+    <div id="mpesa" class="section">
+      <label>Phone Number</label>
+      <input type="text" name="phone" placeholder="2547XXXXXXXX" required>
+      <input type="hidden" name="amount" value="385">
+      <button type="submit">Pay with M-Pesa</button>
+    </div>
+  </form>
+
+  <div id="card" class="section">
+    <label>Card Number</label>
+    <input type="text" placeholder="XXXX XXXX XXXX XXXX">
+
+    <label>Expiry Date</label>
+    <input type="month">
+
+    <label>CVV</label>
+    <input type="password" placeholder="***">
+
+    <button>Pay with Card</button>
+  </div>
+
+  <div id="bank" class="section">
+    <label>Select Bank</label>
+    <select>
+      <option>Equity Bank</option>
+      <option>KCB</option>
+      <option>Co-operative Bank</option>
+      <option>NCBA</option>
+    </select>
+
+    <label>Account Name</label>
+    <input type="text">
+
+    <label>Account Number</label>
+    <input type="text">
+
+    <button>Submit Bank Transfer</button>
+  </div>
+</div>
+
+<script>
+  function toggle() {
+    document.getElementById('mpesa').style.display = 'none';
+    document.getElementById('card').style.display = 'none';
+    document.getElementById('bank').style.display = 'none';
+
+    const v = document.getElementById('method').value;
+    if (v) document.getElementById(v).style.display = 'block';
+  }
+</script>
+
+</body>
+</html>

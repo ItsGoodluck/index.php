@@ -1,0 +1,56 @@
+body{
+text-align: center;
+background-image: url('/photo/wall1.python.jpeg');
+}
+
+form{
+    border: 2px;
+    background-color: aliceblue;
+    border-radius: 15px;
+    height: 450px;
+    width: 500px;
+    align-items: center;
+    
+}
+#form{
+    margin: auto;
+    
+}
+form input{
+    
+    width: 200px;
+    border: 2px;
+    border-radius: 10px;
+    height: 20px;
+    padding: 10px;
+}
+.box{
+
+}
+form button{
+border: none;
+background-color: rgb(104, 183, 25);
+border-radius: 8px;
+color: whitesmoke;
+margin-left: auto;
+width: 120px;
+cursor: pointer;
+font-size: 18px;
+height: 40px;
+transition: box-shadow 0.3s,transform 0.3s ease;
+}
+button:hover{
+    box-shadow: 0 0 20px rgb(5, 110, 17);
+    transform: scale(1.0);
+}
+#check{
+    width: 20px;
+    height: 20px;
+    border: solid rgb(17, 14, 14);
+}
+#line{
+    color: black;
+    height: 2px;
+    border-width: 2px;
+    width: 50%;
+}

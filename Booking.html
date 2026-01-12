@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room Booking</title>
+  <style>
+    :root {
+      --primary: #c0392b;
+      --primary-dark: #a93226;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0;
+      background-image: url("photo/balcony.png");
+      border-radius: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      margin: 20px auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 20px;
+      animation: slideUp 0.6s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 { margin: 0 0 15px; font-size: 22px; color: #111; }
+
+    .room-card {
+      background: #f9fafb;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #eee;
+    }
+
+    .room-card small { color: var(--muted); }
+    .room-card h3 { margin: 6px 0; font-size: 18px; }
+
+    .price { color: var(--primary); font-weight: bold; font-size: 18px; }
+
+    label { display: block; margin-top: 16px; font-size: 14px; color: #374151; }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin-top: 6px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(192,57,43,0.15);
+    }
+
+    .summary {
+      margin-top: 24px;
+      border-top: 1px solid #eee;
+      padding-top: 15px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .total { font-weight: bold; font-size: 16px; color: #111; }
+
+    button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      opacity: 0.5;
+      pointer-events: none;
+      transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    button.enabled {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    button:active { transform: scale(0.98); }
+
+    @media (min-width: 768px) { body { padding: 40px 0; } }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Selected Room</h2>
+
+    <div class="room-card">
+      <small>Room Type</small>
+      <h3>Master Suite</h3>
+      <div class="price">$<span id="pricePerNight">350</span> / night</div>
+    </div>
+
+    <label>Check-in Date</label>
+    <input type="date" id="checkin" />
+
+    <label>Check-out Date</label>
+    <input type="date" id="checkout" />
+
+    <label>Check-in Time</label>
+    <input type="time" value="15:00" />
+
+    <div class="summary">
+      <div class="row">
+        <span id="nightsText">0 night</span>
+        <span>$<span id="roomTotal">0</span></span>
+      </div>
+      <div class="row">
+        <span>Service Fee</span>
+        <span>$<span id="serviceFee">35</span></span>
+      </div>
+      <div class="row total">
+        <span>Total</span>
+        <span>$<span id="grandTotal">0</span></span>
+      </div>
+    </div>
+
+    <button id="bookBtn">Continue to Book</button>
+  </div>
+
+<script>
+  const price = 350;
+  const fee = 35;
+
+  const checkin = document.getElementById('checkin');
+  const checkout = document.getElementById('checkout');
+  const nightsText = document.getElementById('nightsText');
+  const roomTotal = document.getElementById('roomTotal');
+  const grandTotal = document.getElementById('grandTotal');
+  const bookBtn = document.getElementById('bookBtn');
+
+  function calculate() {
+    if (!checkin.value || !checkout.value) {
+      reset();
+      return;
+    }
+
+    const inDate = new Date(checkin.value);
+    const outDate = new Date(checkout.value);
+    const nights = (outDate - inDate) / (1000 * 60 * 60 * 24);
+
+    if (nights <= 0) {
+      reset();
+      return;
+    }
+
+    const roomCost = nights * price;
+    const total = roomCost + fee;
+
+    nightsText.textContent = nights + (nights === 1 ? ' night' : ' nights');
+    roomTotal.textContent = roomCost;
+    grandTotal.textContent = total;
+
+    bookBtn.classList.add('enabled');
+  }
+
+  function reset() {
+    nightsText.textContent = '0 night';
+    roomTotal.textContent = 0;
+    grandTotal.textContent = 0;
+    bookBtn.classList.remove('enabled');
+  }
+
+  checkin.addEventListener('change', calculate);
+  checkout.addEventListener('change', calculate);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cytti Homes - User Profile</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f5f6fa;
+        margin: 0;
+        padding: 0;
+        background-image: url("photo/balcony.png");
+    }
+
+    .profile-container {
+        max-width: 500px;
+        margin: 50px auto;
+        background: #fff;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .profile-container h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 25px;
+    }
+
+    .profile-container img {
+        display: block;
+        margin: 0 auto 20px;
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #3498db;
+    }
+
+    .profile-container label {
+        display: block;
+        margin: 10px 0 5px;
+        font-weight: bold;
+        color: #34495e;
+    }
+
+    .profile-container input[type="text"],
+    .profile-container input[type="date"],
+    .profile-container input[type="file"] {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+    }
+
+    .profile-container button {
+        width: 100%;
+        padding: 12px;
+        background-color: #3498db;
+        border: none;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .profile-container button:hover {
+        background-color: #2980b9;
+    }
+
+    .note {
+        text-align: center;
+        color: #e74c3c;
+        font-size: 14px;
+        margin-top: -10px;
+        margin-bottom: 10px;
+    }
+</style>
+</head>
+<body>
+
+<div class="profile-container">
+    <h2>Update Your Profile</h2>
+    <img src="default-profile.png" alt="Profile Picture">
+    <label>Profile Picture</label>
+    <input type="file" accept="image/*">
+    <label>Full Name</label>
+    <input type="text" placeholder="Enter your full name">
+    <label>Date of Birth</label>
+    <input type="date">
+    <span class="note">You must be 18 years or older</span>
+    <label>Location</label>
+    <input type="text" placeholder="Enter your location">
+    <label>Phone Number</label>
+    <input type="text" placeholder="Enter your phone number">
+    <label>Bank Account Number</label>
+    <input type="text" placeholder="Enter your bank account number">
+    <label>Passport / National ID Number</label>
+    <input type="text" placeholder="Enter your ID number">
+    <input type="file" accept="image/*,application/pdf">
+    <button type="submit">Update Profile</button>
+</div>
+
+</body>
+</html>

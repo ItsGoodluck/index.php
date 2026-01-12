@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Hostel Rent Tracker (Rooms up to 11L)</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 18px; background:#f7f7f8; color:#111; }
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    .grid { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    label { font-size:13px; display:inline-block; margin-bottom:4px; }
+    select, input { padding:6px 8px; font-size:14px; border-radius:6px; border:1px solid #cfcfcf; }
+    .card { background:#fff; padding:12px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+    table { width:100%; border-collapse:collapse; margin-top:14px; background:#fff; border-radius:6px; overflow:hidden;}
+    th, td { padding:8px 10px; text-align:left; border-bottom:1px solid #eee; font-size:13px; }
+    th { background:#f0f0f0; font-weight:600; }
+    .paid { background:#dff7e0; }
+    .unpaid { background:#ffecec; }
+    .totals { margin-top:12px; display:flex; gap:18px; align-items:center; }
+    .totals .pill { padding:10px 14px; border-radius:8px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,0.05); font-weight:700; }
+    .muted { color:#666; font-size:13px; }
+    input[type="number"] { width:120px; }
+    .small { font-size:12px; color:#555; }
+    @media (max-width:700px){ .grid { flex-direction:column; align-items:stretch; } }
+  </style>
+</head>
+<body>
+  <h1>Hostel Rent Tracker — Rooms (from provided data)</h1>
+  <div class="card">
+    <div class="grid" style="align-items:end;">
+      <div>
+        <label>Choose room</label><br/>
+        <select id="roomSelect"></select>
+      </div>
+
+      <div>
+        <label>Name</label><br/>
+        <input id="name" type="text" readonly />
+      </div>
+
+      <div>
+        <label>Mobile</label><br/>
+        <input id="mobile" type="text" placeholder="not provided" />
+      </div>
+
+      <div>
+        <label>Rent Due (KES)</label><br/>
+        <input id="rentDue" type="text" readonly />
+      </div>
+
+      <div>
+        <label>Amount Paid (KES)</label><br/>
+        <input id="paid" type="number" min="0" />
+      </div>
+
+      <div>
+        <label>Balance (KES)</label><br/>
+        <input id="balance" type="text" readonly />
+      </div>
+    </div>
+
+    <div style="margin-top:10px;">
+      <button id="updateBtn" style="padding:8px 12px;border-radius:6px;border:1px solid #bdbdbd;background:#fafafa;cursor:pointer;">
+        Update paid (edit & click)
+      </button>
+      <span class="muted" style="margin-left:10px;">You can edit the paid amount and click Update to recalc totals.</span>
+    </div>
+  </div>
+
+  <table id="dataTable">
+    <thead>
+      <tr>
+        <th>Room</th>
+        <th>Name</th>
+        <th>Mobile</th>
+        <th>Rent Due (KES)</th>
+        <th>Paid (KES)</th>
+        <th>Balance (KES)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="totals">
+    <div class="pill">Total Rent Due: <span id="totalDue">0</span> KES</div>
+    <div class="pill">Total Paid: <span id="totalPaid">0</span> KES</div>
+    <div class="pill">Total Remaining: <span id="totalRem">0</span> KES</div>
+  </div>
+
+<script>
+  // ---------- Data extracted from your screenshot (rooms that were visible) ----------
+  // If you want more rooms added (12L..21) paste their objects into this array.
+  const records = [
+    {room:'1L', name:'Abraham',      mobile:'', rentDue:10000, paid:8000},
+    {room:'1R', name:'Lydia Were',     mobile:'', rentDue:11000, paid:8000},
+    {room:'2L', name:'Olivier Masinde', mobile:'', rentDue:10000, paid:10000},
+    {room:'2R', name:'Magret Mwangi', mobile:'', rentDue:11000, paid:11000},
+    {room:'3L', name:'Lyn Musonye',   mobile:'', rentDue:10000, paid:9000},
+    {room:'3R', name:'Dominic Keli',  mobile:'', rentDue:11000, paid:4000},
+    {room:'4L', name:'Mercy Wairimu', mobile:'', rentDue:13000, paid:13000},
+    {room:'4R', name:'Annabel Ruto',   mobile:'', rentDue:13000, paid:6500},
+    {room:'5L', name:'Sharon Easkon',mobile:'', rentDue:13000, paid:12000},
+    {room:'5R', name:'Theresia Kanini', mobile:'', rentDue:13000, paid:10000},
+    {room:'6L', name:'Seila Jepchirchir', mobile:'', rentDue:13000, paid:13000},
+    {room:'6R', name:'Allan Kangere',  mobile:'', rentDue:13000, paid:7000},
+    {room:'7L', name:'Mary Wandurua', mobile:'', rentDue:14000, paid:14000},
+    {room:'7R', name:'Stephen Njuguna',  mobile:'', rentDue:13000, paid:13000},
+    {room:'8',  name:'Susan',mobile:'', rentDue:14000, paid:14000},
+    {room:'9',  name:'Barack Kamuti',mobile:'', rentDue:14000, paid:14000},
+    {room:'10L',name:'Amos Munge',   mobile:'', rentDue:13000, paid:13000},
+    {room:'10R',name:'Victor Mabunde',mobile:'', rentDue:12000, paid:12000},
+    {room:'11L',name:'molly olungur',  mobile:'', rentDue:12000, paid:11000},
+    {room:'11R',name:'Alfred Ogutu',  mobile:'', rentDue:12000, paid:12000},
+    {room:'12L',name:'Marylyne Akunda',  mobile:'', rentDue:12000, paid:7000},
+    {room:'12R',name:'Ruth Nangira',  mobile:'', rentDue:12000, paid:12000},
+    {room:'13L',name:'',  mobile:'', rentDue:13000, paid:13000},
+    {room:'13R',name:'Margret Macharia',  mobile:'', rentDue:13000, paid:13000},
+    {room:'14L',name:'XXXX',  mobile:'', rentDue:13000, paid:000},
+    {room:'14R',name:'Sheila cheptum',  mobile:'', rentDue:13000, paid:13000},
+    {room:'15L',name:'Daisy Chelagat',  mobile:'', rentDue:13000, paid:13000},
+    {room:'15R',name:'Joseph Chepkanga',  mobile:'', rentDue:13000, paid:13000},
+    {room:'16L',name:'Savior Oboo',  mobile:'', rentDue:13000, paid:13000},
+    {room:'16R',name:'Magret Ngima',  mobile:'', rentDue:13000, paid:6500},
+    {room:'17L',name:'Dimple Shan',  mobile:'', rentDue:11000, paid:11000},
+    {room:'17R',name:'Elvis Langat',  mobile:'', rentDue:16000, paid:15500},
+    {room:'18L',name:'Charles Mwemba',  mobile:'', rentDue:13000, paid:10000},
+    {room:'18R',name:'Ian Onyasio',  mobile:'', rentDue:13000, paid:11500},
+    {room:'19L',name:'Nancy kipkiror',  mobile:'', rentDue:13000, paid:10000},
+    {room:'19R',name:'Frsdiana Okako',  mobile:'', rentDue:13000, paid:8000},
+    {room:'20L',name:'Felix Mwangi',  mobile:'', rentDue:14000, paid:14000},
+    {room:'20R',name:'Clinton Kivumbi',  mobile:'', rentDue:13000, paid:13000},
+    {room:'21L',name:'Sussy Nyongesa',  mobile:'', rentDue:13000, paid:11000},
+    {room:'21R',name:'Patrick Koas',  mobile:'', rentDue:13000, paid:12900},   
+
+
+
+
+
+
+  ];
+
+  // --- helpers ---
+  const $ = id => document.getElementById(id);
+  const tbody = document.querySelector('#dataTable tbody');
+
+  function centsToStr(n){
+    // format integer KES with commas
+    return (n).toLocaleString('en-US');
+  }
+
+  // populate the select and table
+  function initUI(){
+    const sel = $('roomSelect');
+    sel.innerHTML = '<option value="">-- select room --</option>';
+    tbody.innerHTML = '';
+
+    records.forEach((r, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = r.room;
+      sel.appendChild(opt);
+
+      const tr = document.createElement('tr');
+      const bal = r.rentDue - r.paid;
+      tr.innerHTML = `
+        <td>${r.room}</td>
+        <td>${r.name}</td>
+        <td>${r.mobile || ''}</td>
+        <td>${centsToStr(r.rentDue)}</td>
+        <td>${centsToStr(r.paid)}</td>
+        <td class="${bal<=0 ? 'paid' : 'unpaid'}">${centsToStr(bal)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    recalcTotals();
+  }
+
+  // when room selected, fill fields
+  $('roomSelect').addEventListener('change', (e) => {
+    const idx = e.target.value;
+    if(idx === "") {
+      $('name').value = '';
+      $('mobile').value = '';
+      $('rentDue').value = '';
+      $('paid').value = '';
+      $('balance').value = '';
+      return;
+    }
+    const r = records[Number(idx)];
+    $('name').value = r.name;
+    $('mobile').value = r.mobile || '';
+    $('rentDue').value = centsToStr(r.rentDue);
+    $('paid').value = r.paid;
+    $('balance').value = centsToStr(r.rentDue - r.paid);
+  });
+
+  // update button: save edited paid amount back into records, re-render table & totals
+  $('updateBtn').addEventListener('click', () => {
+    const sel = $('roomSelect');
+    if(sel.value === "") { alert('Select a room first'); return; }
+    const idx = Number(sel.value);
+    let newPaid = Number($('paid').value || 0);
+    if(isNaN(newPaid) || newPaid < 0) { alert('Enter a valid paid amount'); return; }
+    records[idx].paid = newPaid;
+    // if user typed mobile, save it too
+    records[idx].mobile = $('mobile').value.trim();
+    // update table and fields
+    initUI();
+    // re-select same room and repopulate fields (to show formatted values)
+    sel.value = idx;
+    const r = records[idx];
+    $('name').value = r.name;
+    $('mobile').value = r.mobile || '';
+    $('rentDue').value = centsToStr(r.rentDue);
+    $('paid').value = r.paid;
+    $('balance').value = centsToStr(r.rentDue - r.paid);
+  });
+
+  // compute totals
+  function recalcTotals(){
+    let totalDue = 0, totalPaid = 0;
+    records.forEach(r => { totalDue += Number(r.rentDue); totalPaid += Number(r.paid || 0); });
+
+    $('totalDue').textContent = centsToStr(totalDue);
+    $('totalPaid').textContent = centsToStr(totalPaid);
+    const remaining = totalDue - totalPaid;
+    $('totalRem').textContent = centsToStr(remaining);
+  }
+
+  // init page
+  initUI();
+
+  // allow pressing Enter while focused on "paid" to update
+  $('paid').addEventListener('keydown', (ev) => { if(ev.key === 'Enter') { ev.preventDefault(); $('updateBtn').click(); } });
+</script>
+</body>
+</html>
+    
+</body>
+</html>
